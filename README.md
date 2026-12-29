@@ -95,9 +95,9 @@ Takes out filler words, false starts and long pauses, and noise if there is any.
 
 Picks the best parts of your clips, puts them in an order that builds up, and lets every cut fall on the beat. With your own music or one of the 24 tracks that come with SceneMill. [Read the recipe](skills/cut-to-the-beat/SKILL.md)
 
-![Eleven car clips on the timeline; every cut falls on a yellow mark in the music below](docs/cut-to-the-beat.png)
+![Twelve car clips on the timeline; every cut falls on a yellow mark in the music below](docs/cut-to-the-beat.png)
 
-*Made from six car clips: eleven parts, 18 seconds, 140 beats per minute. The yellow marks in the music are the first beat of each bar.*
+*Made from six car clips: twelve parts, 20 seconds, 140 beats per minute. The yellow marks in the music are the first beat of each bar.*
 
 If you have a recipe that works well for you, [add it](CONTRIBUTING.md).
 
