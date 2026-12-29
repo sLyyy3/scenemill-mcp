@@ -1,0 +1,12 @@
+{
+  "name": "scenemill",
+  "description": "The connection between SceneMill and Claude, with recipes for editing video",
+  "owner": { "name": "The SceneMill authors" },
+  "plugins": [
+    {
+      "name": "scenemill",
+      "source": "./",
+      "description": "Edit video in SceneMill by asking for it: the connection to the editor and recipes for Shorts, interviews and cuts on the beat"
+    }
+  ]
+}

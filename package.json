@@ -1,0 +1,14 @@
+{
+  "name": "scenemill-mcp",
+  "version": "1.0.0",
+  "description": "Lets Claude and other AI programs edit video in SceneMill, a free video editor for Windows and Linux",
+  "type": "module",
+  "bin": { "scenemill-mcp": "server/scenemill-mcp.js" },
+  "files": ["server"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "keywords": ["mcp", "mcp-server", "model-context-protocol", "video-editing", "video-editor", "claude", "scenemill"],
+  "homepage": "https://scenemillofficial.com/",
+  "repository": { "type": "git", "url": "git+https://github.com/sLyyy3/scenemill-mcp.git" },
+  "license": "MIT"
+}

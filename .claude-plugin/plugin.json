@@ -1,0 +1,16 @@
+{
+  "name": "scenemill",
+  "version": "1.0.0",
+  "description": "Edit video in SceneMill by asking for it: the connection to the editor and recipes for Shorts, interviews and cuts on the beat",
+  "author": { "name": "The SceneMill authors", "url": "https://scenemillofficial.com/" },
+  "homepage": "https://scenemillofficial.com/",
+  "repository": "https://github.com/sLyyy3/scenemill-mcp",
+  "license": "MIT",
+  "keywords": ["video", "video-editing", "shorts", "captions", "mcp"],
+  "mcpServers": {
+    "scenemill": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/scenemill-mcp.js"]
+    }
+  }
+}

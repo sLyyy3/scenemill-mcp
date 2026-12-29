@@ -1,0 +1,3844 @@
+[
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "The project open in SceneMill: its name, picture size, frame rate and length, every track with what is on it, the markers, and whether a transcript exists; where the user is: the playhead, the selected clips, In and Out. Start here.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "get_project"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "The clips on the timeline in order: id, track, kind (media, title, sticker, effect clip, compound), name, start and end in seconds, the part of the source file a media clip shows, speed, effects, a sound clip's volume, and the transition over the cut where a clip begins. Give a track or a time range to see only that part.",
+    "inputSchema": {
+      "properties": {
+        "from_seconds": {
+          "description": "Only clips that end after this time on the timeline.",
+          "type": "number"
+        },
+        "to_seconds": {
+          "description": "Only clips that start before this time on the timeline.",
+          "type": "number"
+        },
+        "track": {
+          "description": "A track's name, for example V1 or A2. Without it: all tracks.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_clips"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "The files in the project's library: name, kind (video, audio, image), length, picture size, frame rate, how often each is used on the timeline, and whether it has a transcript or detected beats.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "list_media"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "SceneMill's effects (also those of installed plugins): name, category, what it does, and its settings with their range and default. Give a category or a search word to keep the answer short.",
+    "inputSchema": {
+      "properties": {
+        "audio": {
+          "description": "true: the audio effects instead of the video effects.",
+          "type": "boolean"
+        },
+        "category": {
+          "description": "Only this category, for example Color, Looks, Stylize, Glitch, Light, Distort.",
+          "type": "string"
+        },
+        "search": {
+          "description": "Only effects whose name or description holds this word.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_effects"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "What is said, placed on the timeline: sentences with the seconds where they start and end. It exists once the recording was transcribed: call transcribe first when there is none. Words that were cut out are not listed. Use it to find a place by what is said. Words speech recognition was unsure of are marked (unsure, unsure_words): names and words that may be heard wrong.",
+    "inputSchema": {
+      "properties": {
+        "from_seconds": {
+          "description": "Only what is said after this time on the timeline.",
+          "type": "number"
+        },
+        "to_seconds": {
+          "description": "Only what is said before this time on the timeline.",
+          "type": "number"
+        },
+        "words": {
+          "description": "true: every word with its own times instead of sentences.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "name": "get_transcript"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "The picture of the timeline at a time, as SceneMill's viewer shows it (all tracks, effects, titles, subtitles). Look at it to check an edit, a title's place or a colour.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The time on the timeline.",
+          "type": "number"
+        },
+        "grid": {
+          "description": "true: lines at a quarter, the middle and three quarters of the picture, marked in pixels from the middle, to read where something is for set_picture, add_title or add_shape.",
+          "type": "boolean"
+        },
+        "width": {
+          "description": "The picture's width in pixels, 160 to 1280. Without it: 640.",
+          "maximum": 1280,
+          "minimum": 160,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "get_frame"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Several pictures of the timeline in one image, each with its time, its timecode and the clip seen on top written under it: a quick way to check many places at once, for example every place you are about to cut at, or one picture a second across a clip.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The times on the timeline, up to 12 of them, for example [1.5, 3.2, 7].",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "grid": {
+          "description": "true: lines at a quarter, the middle and three quarters of the picture, marked in pixels from the middle, to read where something is for set_picture, add_title or add_shape.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "get_frames"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Pictures spread evenly over a stretch of the timeline, in one image, each with its time: how you watch a clip. To find a moment by what is seen, look through the whole stretch, pick the two pictures it happens between, and look through just that part again, until the pictures are a few frames apart.",
+    "inputSchema": {
+      "properties": {
+        "from_seconds": {
+          "description": "Where the stretch begins. Without it: the start of the timeline.",
+          "type": "number"
+        },
+        "grid": {
+          "description": "true: lines at a quarter, the middle and three quarters of the picture, marked in pixels from the middle, to read where something is for set_picture, add_title or add_shape.",
+          "type": "boolean"
+        },
+        "pictures": {
+          "description": "How many pictures, 2 to 12. Without it: 12.",
+          "maximum": 12,
+          "minimum": 2,
+          "type": "integer"
+        },
+        "to_seconds": {
+          "description": "Where it ends. Without it: the end of the timeline.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "look_through"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Pictures of a file of the library at times in the file, as it is, without effects: to see footage that is not on the timeline, or what lies before or after a clip's ends before you trim or slip it. Says for each time where it is seen on the timeline, if it is.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "Times in the file, up to 12 of them, for example [0, 12.5, 40].",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "file": {
+          "description": "The file's name, as list_media gives it.",
+          "type": "string"
+        },
+        "grid": {
+          "description": "true: lines at a quarter, the middle and three quarters of the picture, marked in pixels from the middle, to read where something is for set_picture, add_title or add_shape.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "file",
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "get_source_frames"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Finds the people or the lines of text in the timeline's picture at a time, each with its box in the project's pixels, as set_picture, add_title and add_shape take them: to keep a title off a face or off text that is already there, or to see where somebody stands.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The time on the timeline.",
+          "type": "number"
+        },
+        "download_model": {
+          "description": "people only, the first time: user_agreed when the user agreed to download the model.",
+          "type": "string"
+        },
+        "what": {
+          "description": "people or text.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at_seconds",
+        "what"
+      ],
+      "type": "object"
+    },
+    "name": "find_in_picture"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Measures a stretch of the timeline step by step, what you cannot hear or watch: how loud the finished mix and each audio track are (in LUFS), how much the picture moves, where a new shot begins inside a clip and where somebody speaks. Use it before you set music louder or quieter, to find a drop or a quiet part, and to check the sound after a change. Up to 600 s at once; takes a few seconds.",
+    "inputSchema": {
+      "properties": {
+        "from_seconds": {
+          "description": "Where the stretch begins. Without it: 0.",
+          "type": "number"
+        },
+        "step_seconds": {
+          "description": "One value for each step this long, 0.5 or more. Without it: 1.",
+          "type": "number"
+        },
+        "to_seconds": {
+          "description": "Where it ends. Without it: the end of the timeline (at most 600 s later).",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "measure_timeline"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Listens to or watches a clip's file and finds places in it, with their times on the timeline. loud_sounds: sudden loud sounds such as a shot, a clap, a hit or a slammed door, each with how loud it is and how far it stands out (you cannot hear: this is how you find a sound). silences: stretches without sound. scene_changes: where the picture cuts to another shot. Check what it finds with get_frames before you cut there.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "sensitivity": {
+          "description": "0 to 1. Higher finds more (quieter sounds, shorter silences, softer cuts). Without it: 0.5.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "what": {
+          "description": "loud_sounds, silences or scene_changes.",
+          "enum": [
+            "loud_sounds",
+            "silences",
+            "scene_changes"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip",
+        "what"
+      ],
+      "type": "object"
+    },
+    "name": "find_in_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Measures all the video on the timeline and names its best moments: where it gets louder than usual, where a sudden sound falls and where the picture moves most. Where the footage is transcribed, a moment begins and ends with a sentence. This is how you find what is worth keeping in long footage without looking at every second. Takes a while on long footage. Look at what it names before you trust it.",
+    "inputSchema": {
+      "properties": {
+        "longest_seconds": {
+          "description": "One moment is at most this long. Without it: 7.",
+          "type": "number"
+        },
+        "shortest_seconds": {
+          "description": "One moment is at least this long. Without it: 2.",
+          "type": "number"
+        },
+        "total_seconds": {
+          "description": "How long the moments shall be together. Without it: 30.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "find_highlights"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "The transitions SceneMill has, with what each does.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "list_transitions"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "What SceneMill brings along to hear: sounds (whooshes, hits, risers, crowds, weather, game and cartoon sounds) and 24 music tracks to put under a film, by mood (Calm, Upbeat, Energy and more). Each with what it is, how long it lasts, and its kind: sound or music.",
+    "inputSchema": {
+      "properties": {
+        "search": {
+          "description": "Only those whose name, group, kind or description holds this word, for example whoosh, music or calm.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_sounds"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "What a video can be exported for (YouTube, TikTok, Instagram and so on), with the size and format each means.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "list_export_targets"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "How far an export is: waiting, running with percent and seconds left, done, or failed with the reason.",
+    "inputSchema": {
+      "properties": {
+        "export": {
+          "description": "The export's id, as export_video gave it. Without it: the last one started.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "export_status"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "One clip in full: where it is, its effects with their settings as they are now, a title's text, a sound clip's volume, how a picture is moved or scaled.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id, as list_clips gives it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "get_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Removes a part of the timeline, on all tracks: from one time to another. What follows moves up to close the gap, so picture, sound, titles and subtitles stay together. Use it to take out a mistake, a pause or a boring stretch.",
+    "inputSchema": {
+      "properties": {
+        "close_gap": {
+          "description": "false: leave a gap instead of moving up what follows. Without it: true.",
+          "type": "boolean"
+        },
+        "from_seconds": {
+          "description": "Where the part to remove begins.",
+          "type": "number"
+        },
+        "to_seconds": {
+          "description": "Where it ends.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "from_seconds",
+        "to_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "cut_out"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Cuts clips in two at a time, without removing anything. With a clip id: that clip (and its linked sound or picture). Without: every clip that crosses that time.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "Where on the timeline to split.",
+          "type": "number"
+        },
+        "clip": {
+          "description": "Only this clip. Without it: all clips at that time.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "split_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes a clip begin later or earlier, or end earlier or later, by moving one of its edges. A media clip can only grow as far as its file has material. The place it gives up stays empty, a gap in the film: to take time out of the film, use cut_out.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "new_end": {
+          "description": "The time on the timeline where the clip shall end.",
+          "type": "number"
+        },
+        "new_start": {
+          "description": "The time on the timeline where the clip shall begin.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "trim_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Moves a clip (with its linked sound or picture) to another time, and to another track if one is named. Clips that lie there make room; nothing is overwritten.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "start_seconds": {
+          "description": "Where the clip shall begin. Without it: it stays at its time.",
+          "type": "number"
+        },
+        "track": {
+          "description": "The track to move it to, for example V2. Video clips go to video tracks, sound to audio tracks. new: a new track of its kind, above the other video tracks or below the other audio tracks.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "move_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Deletes a clip (with its linked sound or picture). What follows it moves up, unless the clip stood alone, such as a title above the film.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "close_gap": {
+          "description": "false: leave its place empty. Without it: true.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "delete_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts an effect on a clip. Name the effect as list_effects does. Settings you do not give keep their defaults. Video clips take video effects, sound clips audio effects.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "effect": {
+          "description": "The effect's name, for example Vignette.",
+          "type": "string"
+        },
+        "settings": {
+          "description": "Settings by their names with values in the units list_effects shows, for example {\"Amount\": 60}. A setting of kind file (a LUT) takes the full path of a file the user named.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "clip",
+        "effect"
+      ],
+      "type": "object"
+    },
+    "name": "add_effect"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Changes settings of an effect a clip already has (get_clip shows them).",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "effect": {
+          "description": "The effect's name.",
+          "type": "string"
+        },
+        "settings": {
+          "description": "The settings to change, by their names.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "clip",
+        "effect",
+        "settings"
+      ],
+      "type": "object"
+    },
+    "name": "set_effect"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Takes an effect off a clip.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "effect": {
+          "description": "The effect's name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip",
+        "effect"
+      ],
+      "type": "object"
+    },
+    "name": "remove_effect"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Keeps the stretches of the timeline you name and removes everything else, on all tracks, and closes the gaps: the way to turn long footage into a montage in one step. The answer says where each part is afterwards.",
+    "inputSchema": {
+      "properties": {
+        "parts": {
+          "description": "The stretches to keep, each {\"from_seconds\": .., \"to_seconds\": ..}.",
+          "items": {
+            "properties": {
+              "from_seconds": {
+                "type": "number"
+              },
+              "to_seconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "from_seconds",
+              "to_seconds"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "total_seconds": {
+          "description": "The length the user asked for (\"the best 30 seconds\": 30). Parts that miss it by more than two seconds are shortened or lengthened evenly at both ends to come to it; the answer says so.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "parts"
+      ],
+      "type": "object"
+    },
+    "name": "keep_only"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Lays a transition over a cut, where one clip ends and the next begins on the same track. A cut that already has one gets this one instead. It is as long as you say, or as long as the two clips allow.",
+    "inputSchema": {
+      "properties": {
+        "align": {
+          "description": "centered (over the cut), before_cut (it ends at the cut) or after_cut (it begins there). Without it: centered.",
+          "enum": [
+            "centered",
+            "before_cut",
+            "after_cut"
+          ],
+          "type": "string"
+        },
+        "at_seconds": {
+          "description": "The time of the cut.",
+          "type": "number"
+        },
+        "color": {
+          "description": "Dip to Color only: the colour it dips to, as #rrggbb. Without it: black.",
+          "type": "string"
+        },
+        "direction": {
+          "description": "Wipe, Slide, Push, Whip Pan, Swipe Blur and Echo Slide only: right, left, down or up, the way the picture moves. Without it: right.",
+          "enum": [
+            "right",
+            "left",
+            "down",
+            "up"
+          ],
+          "type": "string"
+        },
+        "duration_seconds": {
+          "description": "How long it lasts. Without it: 0.5.",
+          "type": "number"
+        },
+        "track": {
+          "description": "Only on this track, for example V1. Without it: every video track with a cut there.",
+          "type": "string"
+        },
+        "transition": {
+          "description": "The transition's name, as list_transitions gives it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at_seconds",
+        "transition"
+      ],
+      "type": "object"
+    },
+    "name": "add_transition"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Takes the transition off a cut.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The time of the cut.",
+          "type": "number"
+        },
+        "track": {
+          "description": "Only on this track. Without it: every video track with a cut there.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "remove_transition"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Slow motion, fast motion or backwards for a clip and its sound. The clip keeps showing the same part of its file, so it gets longer or shorter and what follows moves with it. For slow motion on one moment only, give from_seconds and to_seconds: SceneMill splits the clip there and slows only that stretch, in one step; nothing is cut out.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id. Without it, with from_seconds: the video clip that plays there.",
+          "type": "string"
+        },
+        "from_seconds": {
+          "description": "Only from this time on the timeline (with to_seconds).",
+          "type": "number"
+        },
+        "keep_pitch": {
+          "description": "true: voices keep their pitch at the new speed instead of sounding higher or lower.",
+          "type": "boolean"
+        },
+        "reverse": {
+          "description": "true: plays backwards.",
+          "type": "boolean"
+        },
+        "slow_motion": {
+          "description": "How the pictures in between are made when it plays slower than filmed: repeat, blend (mixed from the two around) or new_frames (worked out from the movement, smoothest).",
+          "enum": [
+            "repeat",
+            "blend",
+            "new_frames"
+          ],
+          "type": "string"
+        },
+        "speed": {
+          "description": "0.1 to 16; 1 is as filmed, 0.5 half speed, 2 double.",
+          "maximum": 16,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "to_seconds": {
+          "description": "Only until this time.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "set_speed"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Holds the picture of one moment still for a while; what follows moves later.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The moment on the timeline, inside the clip.",
+          "type": "number"
+        },
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "hold_seconds": {
+          "description": "How long it is held. Without it: 2.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip",
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "freeze_frame"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "How loud a clip's sound is, and whether it fades in and out. Name the sound clip, or the video clip whose sound is meant. Use it to put music under the film (about 20 to 40 percent under speech) and to let it end softly.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "duck_by_db": {
+          "description": "How much quieter the other sound gets, 1 to 40 dB. Without it: 14.",
+          "maximum": 40,
+          "minimum": 1,
+          "type": "number"
+        },
+        "duck_others": {
+          "description": "true: all other sound gets quieter while this clip plays (a voice-over over music).",
+          "type": "boolean"
+        },
+        "fade_in_seconds": {
+          "description": "The sound rises over this long at the clip's start.",
+          "type": "number"
+        },
+        "fade_out_seconds": {
+          "description": "The sound falls over this long at the clip's end.",
+          "type": "number"
+        },
+        "gain_db": {
+          "description": "A fixed correction for a recording too quiet or too loud, -60 to 24 dB.",
+          "maximum": 24,
+          "minimum": -60,
+          "type": "number"
+        },
+        "pan": {
+          "description": "Where it sits between the speakers: -100 left only, 0 the middle, 100 right only.",
+          "type": "number"
+        },
+        "percent": {
+          "description": "0 is silent, 100 as recorded, up to 200.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "set_volume"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts a file of the library on the timeline. Video and pictures go on V1, where clips that lie there make room. Music and sounds go on a free audio track under the film and push nothing. Files that are not in the library yet are added by the user.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "Where it begins. Without it: after everything else on the timeline.",
+          "type": "number"
+        },
+        "name": {
+          "description": "The file's name, as list_media gives it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
+    "name": "add_media"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Where a clip's picture sits: moved, scaled, turned, see-through or mirrored. What you do not give stays. For a picture in a corner over another, put the clip on a track above and scale it down.",
+    "inputSchema": {
+      "properties": {
+        "blend_mode": {
+          "description": "How it mixes with what is below: normal, multiply, screen, overlay, darken, lighten, soft_light, difference, add and others SceneMill names when one is wrong.",
+          "enum": [
+            "normal",
+            "multiply",
+            "screen",
+            "overlay",
+            "darken",
+            "lighten",
+            "color_dodge",
+            "color_burn",
+            "hard_light",
+            "soft_light",
+            "difference",
+            "exclusion",
+            "add",
+            "subtract",
+            "divide",
+            "linear_burn",
+            "linear_light",
+            "vivid_light",
+            "pin_light",
+            "hard_mix",
+            "lighter_color",
+            "darker_color",
+            "hue",
+            "saturation",
+            "color",
+            "luminosity"
+          ],
+          "type": "string"
+        },
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "flip": {
+          "description": "true: mirrored left to right.",
+          "type": "boolean"
+        },
+        "flip_vertical": {
+          "description": "true: upside down.",
+          "type": "boolean"
+        },
+        "light": {
+          "description": "For a camera: true lights all clips in 3D, so that what faces the light is brighter.",
+          "type": "boolean"
+        },
+        "light_all_round_percent": {
+          "description": "How bright a side is that it does not reach, 0 to 300.",
+          "maximum": 300,
+          "minimum": 0,
+          "type": "number"
+        },
+        "light_height": {
+          "description": "Degrees: 0 level, 90 straight from above.",
+          "type": "number"
+        },
+        "light_percent": {
+          "description": "How much brighter it makes what faces it, 0 to 300.",
+          "maximum": 300,
+          "minimum": 0,
+          "type": "number"
+        },
+        "light_shine_percent": {
+          "description": "The white gleam on a side that turns through the light, 0 to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "light_side": {
+          "description": "For a camera's light, degrees: 0 from the front, 90 from the right, -90 from the left.",
+          "type": "number"
+        },
+        "opacity_percent": {
+          "description": "100 is solid, 0 invisible.",
+          "type": "number"
+        },
+        "rotation": {
+          "description": "Degrees clockwise.",
+          "type": "number"
+        },
+        "rotation_x": {
+          "description": "In 3D: degrees round the horizontal axis, the top tips away.",
+          "type": "number"
+        },
+        "rotation_y": {
+          "description": "In 3D: degrees round the vertical axis, the right side tips away.",
+          "type": "number"
+        },
+        "scale_percent": {
+          "description": "100 is as it is, 50 half the size.",
+          "type": "number"
+        },
+        "side_color": {
+          "description": "The colour of those sides as #rrggbb. Empty: the picture's own at its edge, darker.",
+          "type": "string"
+        },
+        "thickness": {
+          "description": "In 3D: pixels of depth that give a title, shape or picture sides and a back, seen when it is turned; 0 is flat.",
+          "type": "number"
+        },
+        "three_d": {
+          "description": "true: the clip stands in space, seen through the camera (one with a 50 mm lens when there is no add_camera); false: flat again.",
+          "type": "boolean"
+        },
+        "x": {
+          "description": "Pixels to the right of the middle (negative: left).",
+          "type": "number"
+        },
+        "y": {
+          "description": "Pixels below the middle (negative: above).",
+          "type": "number"
+        },
+        "z": {
+          "description": "In 3D: pixels of depth, larger is farther away (0 is where the picture is). For a camera: where it stands, negative is in front of the picture.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "set_picture"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Lets a clip, title or sticker come in or go out (fade_in, fade_out, slide_in, slide_out, scale_in, scale_out, pop_in), or moves the picture slowly through the whole clip (zoom_in, zoom_out, pan_left, pan_right, ken_burns). A slow zoom_in gives a still shot life.",
+    "inputSchema": {
+      "properties": {
+        "animation": {
+          "description": "One of the names above.",
+          "enum": [
+            "fade_in",
+            "fade_out",
+            "slide_in",
+            "slide_out",
+            "scale_in",
+            "scale_out",
+            "pop_in",
+            "ken_burns",
+            "zoom_in",
+            "zoom_out",
+            "pan_left",
+            "pan_right"
+          ],
+          "type": "string"
+        },
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "duration_seconds": {
+          "description": "How long the coming in or going out takes. Without it: 0.5.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip",
+        "animation"
+      ],
+      "type": "object"
+    },
+    "name": "animate_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts one of SceneMill's own sounds or music tracks on a free audio track. A sound: a whoosh on a fast cut or a transition, a hit on an impact, a riser before a highlight; a few well placed sounds do more than many. A music track at 0 goes under the whole film: SceneMill cuts it where the film ends, plays it at 30 % under the voices and fades it out over 2 s, all in this one step. On an empty timeline there is no film for music to go under: ask the user which video goes on it first.",
+    "inputSchema": {
+      "properties": {
+        "alone": {
+          "description": "true only when the user wants music on an empty timeline by itself, to cut pictures to its beats later.",
+          "type": "boolean"
+        },
+        "at_seconds": {
+          "description": "When it begins.",
+          "type": "number"
+        },
+        "fade_out_seconds": {
+          "description": "It falls silent over this long at its end. Without it: 2 for music, none for a sound.",
+          "type": "number"
+        },
+        "percent": {
+          "description": "How loud: 0 is silent, 100 as recorded. Without it: 30 for music, 100 for a sound.",
+          "type": "number"
+        },
+        "sound": {
+          "description": "The sound's or music track's name, as list_sounds gives it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sound",
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "add_sound"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Adds a video, sound or picture file from this computer to the library, when the user names a file with its full path. It does not go on the timeline by itself: add_media does that.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "description": "The file's full path, for example C:\\Videos\\clip.mp4.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "import_file"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Saves the project where it was saved before. A project never saved needs a name: ask the user for one; it becomes a new project folder in the user's folder for projects. Only when the user asks for it.",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "description": "Only for a project never saved: the name of its new folder.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "save_project"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Starts exporting the timeline as a video file in the background, into the user's folder for exported videos. Only when the user asks for it. A file that is there is never written over: the new one gets a number. The answer names the file.",
+    "inputSchema": {
+      "properties": {
+        "file_name": {
+          "description": "The file's name without folder and ending. Without it: the project's name.",
+          "type": "string"
+        },
+        "from_seconds": {
+          "description": "Only the timeline from this time on (with to_seconds, a part of it). Without it: from the start.",
+          "type": "number"
+        },
+        "made_for": {
+          "description": "What it is for, as list_export_targets names it, for example youtube. Without it: as the project was exported last, or as its timeline is.",
+          "type": "string"
+        },
+        "to_seconds": {
+          "description": "Only until this time. Without it: to the end.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "export_video"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Shows text over the picture for a while, on a free track above the film; it cuts nothing. Plain, or in one of SceneMill's title styles (with its font, colours and how it comes in): list_title_styles names them.",
+    "inputSchema": {
+      "properties": {
+        "from_seconds": {
+          "description": "When it appears.",
+          "type": "number"
+        },
+        "position": {
+          "description": "top, middle or bottom. Without it: middle, or where the style puts it.",
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "type": "string"
+        },
+        "style": {
+          "description": "A title style, exactly as list_title_styles names it. Leave it out for plain white text.",
+          "type": "string"
+        },
+        "text": {
+          "description": "The words.",
+          "type": "string"
+        },
+        "to_seconds": {
+          "description": "When it goes. Without it: 4 seconds after from_seconds.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "text",
+        "from_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "add_title"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Draws a shape over the picture for a while, on a free track above the film; it cuts nothing: a rectangle, ellipse, polygon or star of a size, or a path or line through points (an arrow, a frame round something, an underline).",
+    "inputSchema": {
+      "properties": {
+        "color": {
+          "description": "Its fill as #rrggbb. Without it: SceneMill's amber.",
+          "type": "string"
+        },
+        "columns": {
+          "description": "grid: 1 to 100, with rows 400 copies at most. Without it: 5.",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "number"
+        },
+        "copies": {
+          "description": "Draws it many times: row, grid or circle, round where the shape is placed. Without it: once.",
+          "enum": [
+            "row",
+            "grid",
+            "circle"
+          ],
+          "type": "string"
+        },
+        "copy_count": {
+          "description": "row and circle: how many, 2 to 400. Without it: 8.",
+          "maximum": 400,
+          "minimum": 2,
+          "type": "number"
+        },
+        "copy_delay_seconds": {
+          "description": "Each copy shows the shape's drawn_percent keyframes this much later than the one before.",
+          "type": "number"
+        },
+        "copy_opacity_percent": {
+          "description": "The opacity of each copy as part of the one before. Without it: 100.",
+          "type": "number"
+        },
+        "copy_order": {
+          "description": "Which copies come first, for all that changes from copy to copy: in_order, from_middle or random.",
+          "enum": [
+            "in_order",
+            "from_middle",
+            "random"
+          ],
+          "type": "string"
+        },
+        "copy_rotation": {
+          "description": "Degrees each copy is turned further than the one before.",
+          "type": "number"
+        },
+        "copy_scale_percent": {
+          "description": "The size of each copy as part of the one before, up to 200. Without it: 100.",
+          "type": "number"
+        },
+        "corner": {
+          "description": "rectangle: the radius of its corners in pixels.",
+          "type": "number"
+        },
+        "filled": {
+          "description": "false: only its outline. Without it: filled, a line never.",
+          "type": "boolean"
+        },
+        "form": {
+          "description": "rectangle, ellipse, polygon, star, path (closed, through points) or line (open, through points). Without it: rectangle.",
+          "enum": [
+            "rectangle",
+            "ellipse",
+            "polygon",
+            "star",
+            "path",
+            "line"
+          ],
+          "type": "string"
+        },
+        "from_seconds": {
+          "description": "When it appears.",
+          "type": "number"
+        },
+        "height": {
+          "description": "Pixels. Without it: 120 in 1080p, more in a larger picture.",
+          "type": "number"
+        },
+        "last_color": {
+          "description": "The copies run from the shape's colour to this one, as #rrggbb.",
+          "type": "string"
+        },
+        "outline": {
+          "description": "The width of the line round it, or of a line, in pixels. Without it: none, a line 8 in 1080p.",
+          "type": "number"
+        },
+        "outline_color": {
+          "description": "The outline's colour as #rrggbb. Without it: white.",
+          "type": "string"
+        },
+        "points": {
+          "description": "path and line: the points it runs through, pixels from the picture's middle (x right, y down).",
+          "items": {
+            "properties": {
+              "keep": {
+                "type": "boolean"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "radius": {
+          "description": "circle: pixels. Without it: 300.",
+          "type": "number"
+        },
+        "rows": {
+          "description": "grid: 1 to 100. Without it: 5.",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "number"
+        },
+        "spacing_x": {
+          "description": "row and grid: pixels from each copy to the next one to the right. Without it: 160.",
+          "type": "number"
+        },
+        "spacing_y": {
+          "description": "row and grid: pixels from each copy to the next one below. Without it: 0 in a row, 160 in a grid.",
+          "type": "number"
+        },
+        "tips": {
+          "description": "polygon: its corners, star: its tips, 3 to 32. Without it: 5.",
+          "maximum": 32,
+          "minimum": 3,
+          "type": "number"
+        },
+        "to_seconds": {
+          "description": "When it goes. Without it: 4 seconds after from_seconds.",
+          "type": "number"
+        },
+        "width": {
+          "description": "Pixels, for the forms that are not drawn through points. Without it: 600 in 1080p, more in a larger picture.",
+          "type": "number"
+        },
+        "x": {
+          "description": "Its middle, pixels to the right of the picture's middle.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Its middle, pixels below the picture's middle.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "from_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "add_shape"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts a camera on a new track above all others: the clips in 3D (set_picture three_d) are seen through it, so moving it (set_keyframes x, y, z, rotation_x, rotation_y, camera_zoom) flies through them. Flat clips stay as they are.",
+    "inputSchema": {
+      "properties": {
+        "from_seconds": {
+          "description": "When it starts to be used. Without it: 0.",
+          "type": "number"
+        },
+        "to_seconds": {
+          "description": "Until when. Without it: the end of the timeline.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "add_camera"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "SceneMill's title styles (lower thirds, big headlines, neon, typewriter and more), each with what it looks like.",
+    "inputSchema": {
+      "properties": {
+        "search": {
+          "description": "Only styles whose name, group or description holds this word.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_title_styles"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "SceneMill's intro and outro templates: ready-made layers of titles, stickers, sounds and placeholder slots for your own clips. Each has a name, a category and how long it is. Call this before add_template.",
+    "inputSchema": {
+      "properties": {
+        "category": {
+          "description": "Only templates of this category, for example Intro, Outro, Lower Third.",
+          "type": "string"
+        },
+        "search": {
+          "description": "Only templates whose name or description holds this word.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_templates"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Places a template on free tracks at a time on the timeline. Placeholders in the template can be filled at once by naming the library files for them. The answer lists the clips that were created; fill_placeholder fills a placeholder later.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "Where it begins on the timeline. Without it: after everything else.",
+          "type": "number"
+        },
+        "files": {
+          "description": "Library file names for the placeholders, in order, for example [\"clip1.mp4\", \"clip2.mp4\"].",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "template": {
+          "description": "The template's id, as list_templates gives it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "template"
+      ],
+      "type": "object"
+    },
+    "name": "add_template"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Turns the whole video into another format, for example 9:16 for Shorts, TikTok and Reels. Layouts: follow (the frame follows where the action is; looks at every clip first, which takes a while), facecam (for a stream or gameplay with the streamer's camera in a corner: the camera on top at full width, the game below; only 9:16; without a box SceneMill finds each clip's camera itself and says where; a clip without a camera, filmed in a room, is shown whole over a blurred copy), blur (the whole picture, over a blurred copy of itself).",
+    "inputSchema": {
+      "properties": {
+        "aspect": {
+          "description": "9:16, 1:1, 4:5 or 16:9.",
+          "enum": [
+            "9:16",
+            "1:1",
+            "4:5",
+            "16:9"
+          ],
+          "type": "string"
+        },
+        "facecam_height": {
+          "description": "facecam only: its height in percent of the picture's height.",
+          "type": "number"
+        },
+        "facecam_left": {
+          "description": "facecam only: where the facecam's box begins, in percent of the picture's width from the left.",
+          "type": "number"
+        },
+        "facecam_top": {
+          "description": "facecam only: where it begins, in percent of the picture's height from the top.",
+          "type": "number"
+        },
+        "facecam_width": {
+          "description": "facecam only: its width in percent of the picture's width.",
+          "type": "number"
+        },
+        "facecams": {
+          "description": "facecam only: when the clips come from different streams, a box for each clip whose camera sits elsewhere, each {\"clip\": id, \"left\": .., \"top\": .., \"width\": .., \"height\": ..} in percent as above. Clips not named take facecam_left and so on.",
+          "items": {
+            "properties": {
+              "clip": {
+                "type": "string"
+              },
+              "height": {
+                "type": "number"
+              },
+              "left": {
+                "type": "number"
+              },
+              "top": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "clip",
+              "left",
+              "top",
+              "width",
+              "height"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "follow": {
+          "description": "follow only: slow, normal or fast, how quickly the frame follows the action. Without it: normal.",
+          "enum": [
+            "slow",
+            "normal",
+            "fast"
+          ],
+          "type": "string"
+        },
+        "layout": {
+          "description": "follow, facecam or blur. Without it: facecam where a facecam box is given, else follow.",
+          "enum": [
+            "follow",
+            "facecam",
+            "blur"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "aspect"
+      ],
+      "type": "object"
+    },
+    "name": "reframe"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Keeps the people in a video clip or picture and removes what is behind them, worked out on this computer while the user goes on. Put another clip on the track below to show behind them.",
+    "inputSchema": {
+      "properties": {
+        "background": {
+          "description": "removed (the track below shows behind the people) or blurred (as a camera's shallow focus). Without it: removed.",
+          "enum": [
+            "removed",
+            "blurred"
+          ],
+          "type": "string"
+        },
+        "blur": {
+          "description": "blurred only: how strong, 0 to 200 pixels. Without it: 24.",
+          "maximum": 200,
+          "minimum": 0,
+          "type": "number"
+        },
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "download_model": {
+          "description": "user_agreed: the user said to download the model it needs (asked the first time).",
+          "type": "string"
+        },
+        "on": {
+          "description": "false brings the background back. Without it: true.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "remove_background"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Cuts every pause in what is said down to a short one and closes the gaps (needs a transcript). Makes talking tighter without losing a word.",
+    "inputSchema": {
+      "properties": {
+        "keep_seconds": {
+          "description": "How much of each pause stays. Without it: 0.25.",
+          "type": "number"
+        },
+        "longer_than_seconds": {
+          "description": "Pauses longer than this are shortened. Without it: 0.6.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "shorten_pauses"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Cuts filler words such as um, uh, äh, ähm out of what is said and closes the gaps (needs a transcript).",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "remove_filler_words"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Writes down what is said in the files on the timeline, word by word, on this computer (nothing is uploaded). Takes a while with long recordings. Needed before get_transcript, add_captions, shorten_pauses and remove_filler_words. Files written down already are left as they are.",
+    "inputSchema": {
+      "properties": {
+        "file": {
+          "description": "Only this file of the library (its name), also when it is written down already.",
+          "type": "string"
+        },
+        "language": {
+          "description": "de, en, fr ... Without it: recognised by itself.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "transcribe"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Shows what is said as captions, timed word by word, on a subtitle track (needs a transcript). Looks: classic (white with an outline), karaoke (the spoken word turns yellow), box (a coloured box jumps from word to word), pop (big bold words, the spoken one pops), reveal (words appear as spoken), bounce (words spring in), single (only the spoken word, big). When the picture already shows captions burned in (SceneMill looks itself and says so), ask the user before you add a second set.",
+    "inputSchema": {
+      "properties": {
+        "burned_in_captions": {
+          "description": "user_agreed: the picture has captions burned in and the user said to add a second set all the same. Leave it out otherwise.",
+          "enum": [
+            "none",
+            "user_agreed"
+          ],
+          "type": "string"
+        },
+        "from_seconds": {
+          "description": "Only words from this time on.",
+          "type": "number"
+        },
+        "layout": {
+          "description": "short (one to three words at a time, for vertical videos) or standard (up to two lines). Without it: short for a vertical video.",
+          "enum": [
+            "short",
+            "standard"
+          ],
+          "type": "string"
+        },
+        "look": {
+          "description": "One of the looks above, or fill, readalong, typewriter, neon or comic. Without it: classic, or the look of an empty subtitle track that is there.",
+          "enum": [
+            "classic",
+            "karaoke",
+            "box",
+            "pop",
+            "reveal",
+            "bounce",
+            "single",
+            "fill",
+            "readalong",
+            "typewriter",
+            "neon",
+            "comic"
+          ],
+          "type": "string"
+        },
+        "to_seconds": {
+          "description": "Only words until this time.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "add_captions"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "SceneMill's stickers: arrows, speech bubbles, emoji, subscribe buttons, camera frames and more, each with what it is and whether it shows words.",
+    "inputSchema": {
+      "properties": {
+        "category": {
+          "description": "Only this group.",
+          "type": "string"
+        },
+        "search": {
+          "description": "Only stickers whose name or description holds this word, for example arrow.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "list_stickers"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts a sticker over the picture for a while, on a free track above the film. It cuts nothing.",
+    "inputSchema": {
+      "properties": {
+        "color": {
+          "description": "Its colour as #rrggbb.",
+          "type": "string"
+        },
+        "from_seconds": {
+          "description": "When it comes.",
+          "type": "number"
+        },
+        "sticker": {
+          "description": "The sticker, as list_stickers names it.",
+          "type": "string"
+        },
+        "text": {
+          "description": "Its words, for a sticker that shows words.",
+          "type": "string"
+        },
+        "to_seconds": {
+          "description": "When it goes. Without it: 4 s later.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "sticker",
+        "from_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "add_sticker"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes one setting of a clip change over time: for each time the value it has then, and smooth changes in between. For a slow zoom, give scale_percent 100 at the clip's start and 115 at its end. With clear, the setting no longer changes.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "Times on the timeline, inside the clip.",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "clear": {
+          "description": "Takes the setting's keyframes away.",
+          "type": "boolean"
+        },
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "setting": {
+          "description": "x, y (pixels from the middle), scale_percent, rotation (degrees), opacity_percent, or volume_percent for a sound clip. For a clip in 3D and a camera also z (depth), rotation_x and rotation_y; for a clip in 3D thickness; for a camera camera_zoom (larger is narrower) and, with its light on, light_side, light_height and light_percent. For a shape drawn_percent (how much of its outline is drawn: 0 to 100 and it draws itself) and, with copies, copies_percent (0 to 100 and they grow in one after another).",
+          "enum": [
+            "x",
+            "y",
+            "scale_percent",
+            "rotation",
+            "opacity_percent",
+            "volume_percent",
+            "z",
+            "rotation_x",
+            "rotation_y",
+            "thickness",
+            "camera_zoom",
+            "light_side",
+            "light_height",
+            "light_percent",
+            "drawn_percent",
+            "copies_percent"
+          ],
+          "type": "string"
+        },
+        "smooth": {
+          "description": "Gentle starts and stops between the values. Without it: true.",
+          "type": "boolean"
+        },
+        "values": {
+          "description": "The value at each of those times, in the same order.",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "clip",
+        "setting"
+      ],
+      "type": "object"
+    },
+    "name": "set_keyframes"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes a colour of a shape or a title change over time: for each time the colour it has then, and it runs from one to the next. With clear, the colour no longer changes.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "Times on the timeline, inside the clip.",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "clear": {
+          "description": "Takes the colour's keyframes away.",
+          "type": "boolean"
+        },
+        "clip": {
+          "description": "The id of the shape or title.",
+          "type": "string"
+        },
+        "colors": {
+          "description": "The colour at each of those times as #rrggbb, in the same order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "smooth": {
+          "description": "Gentle starts and stops between the colours. Without it: true.",
+          "type": "boolean"
+        },
+        "which": {
+          "description": "fill (a title's letters), gradient, outline; for a shape also last_copy (the colour its copies run to); for a title also depth, shadow, background. Without it: fill.",
+          "enum": [
+            "fill",
+            "gradient",
+            "outline",
+            "last_copy",
+            "depth",
+            "shadow",
+            "background"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "change_color"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Changes a part of a title as After Effects' text animators do: a range of its letters, words or lines is moved, scaled, turned, tilted, faded, blurred, spread or coloured, and with run the range passes through the text, so the letters fly in, drop, light up or fade one after another. Each call adds an animator; their changes add up.",
+    "inputSchema": {
+      "properties": {
+        "amount_percent": {
+          "description": "How much of the change the chosen parts get, -200 to 200. Without it: 100.",
+          "maximum": 200,
+          "minimum": -200,
+          "type": "number"
+        },
+        "blur": {
+          "description": "Pixels of softness.",
+          "type": "number"
+        },
+        "clear": {
+          "description": "Takes all text animators off the title.",
+          "type": "boolean"
+        },
+        "clip": {
+          "description": "The title's id.",
+          "type": "string"
+        },
+        "color": {
+          "description": "A colour they take on, as #rrggbb.",
+          "type": "string"
+        },
+        "end_percent": {
+          "description": "Where it ends. Without it: 100.",
+          "type": "number"
+        },
+        "move_x": {
+          "description": "Pixels the chosen parts move right (left below 0).",
+          "type": "number"
+        },
+        "move_y": {
+          "description": "Pixels they move down (up below 0).",
+          "type": "number"
+        },
+        "offset_percent": {
+          "description": "Moves start and end together. Without it: 0.",
+          "type": "number"
+        },
+        "opacity_percent": {
+          "description": "How much of them shows, 0 to 100. Without it: 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "parts": {
+          "description": "letters, words or lines: what the range counts. Without it: letters.",
+          "enum": [
+            "letters",
+            "words",
+            "lines"
+          ],
+          "type": "string"
+        },
+        "random_order": {
+          "description": "The parts are chosen in a mixed-up order.",
+          "type": "boolean"
+        },
+        "rotation": {
+          "description": "Degrees they turn.",
+          "type": "number"
+        },
+        "run": {
+          "description": "in: the parts start with the change and lose it one after another (letters fly in); out: they take it one after another. Without it the range stays as it is.",
+          "enum": [
+            "in",
+            "out"
+          ],
+          "type": "string"
+        },
+        "run_at_seconds": {
+          "description": "When the run begins, on the timeline. Without it: where the title begins.",
+          "type": "number"
+        },
+        "run_seconds": {
+          "description": "How long the run takes. Without it: 1.",
+          "type": "number"
+        },
+        "scale_percent": {
+          "description": "Their size in percent. Without it: 100.",
+          "type": "number"
+        },
+        "shape": {
+          "description": "square (all chosen parts get the whole change), ramp_up, ramp_down, triangle, round, smooth. Without it: square.",
+          "enum": [
+            "square",
+            "ramp_up",
+            "ramp_down",
+            "triangle",
+            "round",
+            "smooth"
+          ],
+          "type": "string"
+        },
+        "spacing": {
+          "description": "Pixels more after each chosen letter.",
+          "type": "number"
+        },
+        "start_percent": {
+          "description": "Where the range begins, in percent of the parts. Without it: 0.",
+          "type": "number"
+        },
+        "tilt": {
+          "description": "Degrees they tip round their horizontal middle, in perspective.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "animate_text"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Turns a shape into another one over time: a square becomes a circle, a star a hexagon, or it takes the outline of another shape on the timeline. It keeps its colours, its place and its size.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "When the change begins, on the timeline.",
+          "type": "number"
+        },
+        "clip": {
+          "description": "The shape's id.",
+          "type": "string"
+        },
+        "into": {
+          "description": "rectangle, ellipse, triangle, hexagon, star, or the id of another shape (one drawn through points, for instance), whose outline it takes as large as it is there.",
+          "type": "string"
+        },
+        "takes_seconds": {
+          "description": "How long it lasts. Without it: 1.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip",
+        "into",
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "morph_shape"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes one shape out of several that overlap: unite joins them, subtract cuts the ones above out of the lowest (a ring from two circles, a moon, a letter with a hole), intersect keeps only where all of them are, exclude keeps where only one is. The lowest shape stays with its colours and the others are gone. Not for 3D shapes, shapes with copies or open lines.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The moment whose outlines are taken, where all the shapes show. Without it: the playhead.",
+          "type": "number"
+        },
+        "clips": {
+          "description": "The ids of two or more shapes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "how": {
+          "description": "unite, subtract, intersect or exclude.",
+          "enum": [
+            "unite",
+            "subtract",
+            "intersect",
+            "exclude"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "clips",
+        "how"
+      ],
+      "type": "object"
+    },
+    "name": "combine_shapes"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Finds the beats of the music on the timeline (or of a file named), so that cuts and pulses can follow them, and says where each beat and each bar falls on the timeline: to put a title, a zoom or a cut on one. When the beats are known already, it only says where they fall. Takes a few seconds.",
+    "inputSchema": {
+      "properties": {
+        "file": {
+          "description": "Only this file of the library (its name).",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "detect_beats"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes the clips of a video track change on the beat of the music: each clip is lengthened or shortened so that the next one begins on a beat (needs detected beats).",
+    "inputSchema": {
+      "properties": {
+        "bars": {
+          "description": "A cut on the first beat of every bar instead.",
+          "type": "boolean"
+        },
+        "every_beats": {
+          "description": "A cut every 1, 2 or 4 beats. Without it: 1.",
+          "type": "integer"
+        },
+        "track": {
+          "description": "The video track whose clips are cut. Without it: V1.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "cut_to_beats"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes a clip's picture grow a little on each beat of the music and settle back (needs detected beats).",
+    "inputSchema": {
+      "properties": {
+        "amount_percent": {
+          "description": "How much bigger on each beat. Without it: 8.",
+          "type": "number"
+        },
+        "bars": {
+          "description": "Only on the first beat of every bar.",
+          "type": "boolean"
+        },
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "pulse_on_beats"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts a file of the library into a template's placeholder: it takes the placeholder's place, length, look and animation. Placeholders show in list_clips as kind placeholder.",
+    "inputSchema": {
+      "properties": {
+        "file": {
+          "description": "The file's name in the library.",
+          "type": "string"
+        },
+        "placeholder": {
+          "description": "The placeholder's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "placeholder",
+        "file"
+      ],
+      "type": "object"
+    },
+    "name": "fill_placeholder"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Takes back your last change to the project, as Ctrl+Z in SceneMill does. Call it again to go further back. It takes back only changes you made: when the user changed something since, it says so and changes nothing.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "undo_last_change"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Changes a title that is on the timeline: its words, size, colour, where it stands, bold, a box behind it. What you do not give stays.",
+    "inputSchema": {
+      "properties": {
+        "align": {
+          "description": "left, center or right, for words on several lines.",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "type": "string"
+        },
+        "background": {
+          "description": "true: a dark box behind the words, so they read on any picture.",
+          "type": "boolean"
+        },
+        "bold": {
+          "description": "true: bold letters.",
+          "type": "boolean"
+        },
+        "clip": {
+          "description": "The title's id (kind title in list_clips).",
+          "type": "string"
+        },
+        "color": {
+          "description": "The colour of the letters as #rrggbb.",
+          "type": "string"
+        },
+        "depth": {
+          "description": "A 3D block behind the letters, 0 (flat) to 40 pixels.",
+          "type": "number"
+        },
+        "font": {
+          "description": "A font installed on this computer, for example Impact or Georgia.",
+          "type": "string"
+        },
+        "font_size": {
+          "description": "The height of the letters in pixels of the picture; a new title has 96.",
+          "type": "number"
+        },
+        "gradient_color": {
+          "description": "The letters run from their colour at the top to this one (#rrggbb) at their foot; none for one colour.",
+          "type": "string"
+        },
+        "italic": {
+          "description": "true: slanted letters.",
+          "type": "boolean"
+        },
+        "letter_spacing": {
+          "description": "Extra pixels between the letters, -20 to 200.",
+          "maximum": 200,
+          "minimum": -20,
+          "type": "number"
+        },
+        "letters": {
+          "description": "Each letter moving on its own (fly in, drop, pop, wave ...): a name SceneMill lists when one is wrong, or none.",
+          "type": "string"
+        },
+        "letters_out": {
+          "description": "true: the letters also leave the same way at the end.",
+          "type": "boolean"
+        },
+        "letters_seconds": {
+          "description": "How long until every letter has arrived, 0.1 to 30. Without it: 1.",
+          "maximum": 30,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "line_height": {
+          "description": "The room between lines, 0.5 to 4 (1.2 is usual).",
+          "maximum": 4,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "outline": {
+          "description": "A line round the letters, 0 (none) to 40 pixels wide.",
+          "type": "number"
+        },
+        "outline_color": {
+          "description": "The outline's colour as #rrggbb.",
+          "type": "string"
+        },
+        "position": {
+          "description": "top, middle or bottom.",
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "type": "string"
+        },
+        "shadow": {
+          "description": "true: a soft shadow under the letters.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "The new words.",
+          "type": "string"
+        },
+        "wrap_width": {
+          "description": "Lines longer than this many pixels go on in the next line, 0 (off) to 8000.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "edit_title"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Changes a sticker that is on the timeline: its colour, or the words of a sticker that shows words.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The sticker's id (kind sticker in list_clips).",
+          "type": "string"
+        },
+        "color": {
+          "description": "Its colour as #rrggbb, or own for its own colours.",
+          "type": "string"
+        },
+        "text": {
+          "description": "Its words.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "edit_sticker"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Changes how the captions look, on the whole subtitle track: another look, size, colour, place, capitals. What you do not give stays (a new look starts from that look).",
+    "inputSchema": {
+      "properties": {
+        "color": {
+          "description": "The colour of the words as #rrggbb.",
+          "type": "string"
+        },
+        "font_size": {
+          "description": "The height of the letters in pixels of the picture.",
+          "type": "number"
+        },
+        "key_words": {
+          "description": "true: a key word (a number, a name, a word that stands out) in the key colour, at most one every two seconds; false takes that colour away.",
+          "type": "boolean"
+        },
+        "look": {
+          "description": "classic, karaoke, box, pop, reveal, bounce, single, fill, readalong, typewriter, neon or comic.",
+          "enum": [
+            "classic",
+            "karaoke",
+            "box",
+            "pop",
+            "reveal",
+            "bounce",
+            "single",
+            "fill",
+            "readalong",
+            "typewriter",
+            "neon",
+            "comic"
+          ],
+          "type": "string"
+        },
+        "position": {
+          "description": "top, middle or bottom.",
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "type": "string"
+        },
+        "track": {
+          "description": "The subtitle track's name. Without it: every track with captions.",
+          "type": "string"
+        },
+        "uppercase": {
+          "description": "true: all in capitals.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "name": "edit_captions"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts the captions into another language, on this computer: a new subtitle track at the same times; the track it comes from is hidden, not deleted.",
+    "inputSchema": {
+      "properties": {
+        "download_model": {
+          "description": "user_agreed: the user said to download the model it needs (asked the first time).",
+          "type": "string"
+        },
+        "from": {
+          "description": "The captions' language. Without it: the one the transcription found.",
+          "type": "string"
+        },
+        "to": {
+          "description": "The language, as a code: en, de, fr, es, it, nl, ru, uk, zh or ar.",
+          "type": "string"
+        },
+        "track": {
+          "description": "The subtitle track. Without it: the one shown.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "to"
+      ],
+      "type": "object"
+    },
+    "name": "translate_captions"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Changes the words of the caption shown at a time, for a word the transcription got wrong or a typo.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "A time while the caption is shown.",
+          "type": "number"
+        },
+        "text": {
+          "description": "Its words as they should read.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at_seconds",
+        "text"
+      ],
+      "type": "object"
+    },
+    "name": "fix_caption"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Checks the edit for what can be measured to be wrong: black where no picture is, a cut inside a spoken word or in the middle of a sentence, a sliver of a clip (a flash) or a shot too short to take in, a title, shape, sticker or sound that runs on past the film, a missing file, caption words speech recognition was unsure of, music too loud under a voice, a jump in loudness at a cut, a title shown too short to read, titles or captions under the buttons of TikTok, Reels and Shorts (vertical films), a title over a person's face, and black or still pictures inside a clip. Each with where it is and how to fix it. With what the request asked for that can be measured, it also says which of it is not so. Changes nothing. Use it when a request is done, before you tell the user.",
+    "inputSchema": {
+      "properties": {
+        "aspect": {
+          "description": "The format the user asked for: 9:16, 1:1, 4:5 or 16:9.",
+          "enum": [
+            "9:16",
+            "1:1",
+            "4:5",
+            "16:9"
+          ],
+          "type": "string"
+        },
+        "captions": {
+          "description": "true: the user asked for captions.",
+          "type": "boolean"
+        },
+        "exported": {
+          "description": "true: the user asked for the video to be exported.",
+          "type": "boolean"
+        },
+        "length_seconds": {
+          "description": "The length the user asked for.",
+          "type": "number"
+        },
+        "music": {
+          "description": "true: the user asked for music under the film.",
+          "type": "boolean"
+        },
+        "title": {
+          "description": "true: the user asked for a title.",
+          "type": "boolean"
+        },
+        "transitions": {
+          "description": "true: the user asked for transitions.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "name": "check_edit"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "The captions with words speech recognition was unsure of, as Check Captions shows them: each with a time while it is shown and the unsure words. Read them against get_transcript or the picture and correct them with fix_caption, which also takes the mark away (the same words take it away too). Changes nothing.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "check_captions"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Takes captions away: those within a stretch, or all of them.",
+    "inputSchema": {
+      "properties": {
+        "from_seconds": {
+          "description": "Only captions from this time on.",
+          "type": "number"
+        },
+        "to_seconds": {
+          "description": "Only captions until this time.",
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "name": "remove_captions"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts a marker on the timeline at a time, with a name. Markers are the chapters of a YouTube video (youtube_chapters) and places to come back to.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "Where the marker goes.",
+          "type": "number"
+        },
+        "color": {
+          "description": "Its colour as #rrggbb.",
+          "type": "string"
+        },
+        "name": {
+          "description": "What happens there, for example \"Unboxing\". Without it: Marker and a number.",
+          "type": "string"
+        },
+        "note": {
+          "description": "A longer note for the user.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "add_marker"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Takes away the marker nearest to a time (within a second).",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The marker's time.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "remove_marker"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "The markers as YouTube chapters, ready for the video's description (\"0:00 Intro\" a line), and what still keeps YouTube from showing them as chapters. Changes nothing.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "youtube_chapters"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Mutes or unmutes a sound track, hides or shows a video track, locks or unlocks a track, or sets how loud a whole sound track plays.",
+    "inputSchema": {
+      "properties": {
+        "hidden": {
+          "description": "Video tracks: true is not seen.",
+          "type": "boolean"
+        },
+        "locked": {
+          "description": "true: nothing on it can be changed until it is unlocked.",
+          "type": "boolean"
+        },
+        "muted": {
+          "description": "Sound tracks: true is silent.",
+          "type": "boolean"
+        },
+        "track": {
+          "description": "The track's name, for example A2 or V1.",
+          "type": "string"
+        },
+        "volume_percent": {
+          "description": "Sound tracks: 0 to 200, 100 as the clips are.",
+          "maximum": 200,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "track"
+      ],
+      "type": "object"
+    },
+    "name": "set_track"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts a copy of a clip (with its linked sound or picture, effects and settings) right after it.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "duplicate_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Gives other clips the effects of one clip (a colour grade, a look), after their own. Effects measured on one clip's footage (Stabilize, Auto Enhance) are not copied.",
+    "inputSchema": {
+      "properties": {
+        "from": {
+          "description": "The id of the clip whose effects are copied.",
+          "type": "string"
+        },
+        "to": {
+          "description": "The ids of the clips that get them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "to_all": {
+          "description": "true: every other video clip on the timeline gets them.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "from"
+      ],
+      "type": "object"
+    },
+    "name": "copy_effects"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Parts a video clip from its sound, so that each can be moved, trimmed or deleted alone.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The id of the picture or of the sound.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "unlink_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Links clips, so that they move, trim and split together (a picture and a sound recorded apart).",
+    "inputSchema": {
+      "properties": {
+        "clips": {
+          "description": "The ids of two or more clips.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "clips"
+      ],
+      "type": "object"
+    },
+    "name": "link_clips"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Removes the empty stretches of the timeline, where no track shows or plays anything, and moves up what follows.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "close_gaps"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Lays an effect over everything below it for a stretch, on a track of its own: the way to give the whole film (or a part) one look, such as Vintage, Black & White or a colour grade, in one step.",
+    "inputSchema": {
+      "properties": {
+        "effect": {
+          "description": "A video effect's name, as list_effects gives it.",
+          "type": "string"
+        },
+        "from_seconds": {
+          "description": "Where it begins. Without it: at the start.",
+          "type": "number"
+        },
+        "settings": {
+          "description": "Settings by their names, as for add_effect.",
+          "type": "object"
+        },
+        "to_seconds": {
+          "description": "Where it ends. Without it: at the end of the film.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "effect"
+      ],
+      "type": "object"
+    },
+    "name": "add_effect_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Lets a clip's speed change while it plays, as a curve: fast, then slow on the moment, then fast again.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "preset": {
+          "description": "montage, hero_moment, bullet_time, jumper, flash_in, flash_out, speed_up or slow_down; none plays it at one speed again.",
+          "enum": [
+            "montage",
+            "hero_moment",
+            "bullet_time",
+            "jumper",
+            "flash_in",
+            "flash_out",
+            "speed_up",
+            "slow_down",
+            "none"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip",
+        "preset"
+      ],
+      "type": "object"
+    },
+    "name": "speed_ramp"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Lets a clip be seen only inside a rectangle or an ellipse (or only outside it): to show part of a picture over another, to hide a corner, for a spotlight.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "feather": {
+          "description": "A soft edge, 0 to 500 pixels.",
+          "maximum": 500,
+          "minimum": 0,
+          "type": "number"
+        },
+        "height": {
+          "description": "In percent of its height. Without it: 50.",
+          "type": "number"
+        },
+        "invert": {
+          "description": "true: seen only outside the shape.",
+          "type": "boolean"
+        },
+        "left": {
+          "description": "Where the shape begins, in percent of the clip's picture from the left. Without it: 25.",
+          "type": "number"
+        },
+        "shape": {
+          "description": "rectangle or ellipse. Without it: rectangle.",
+          "enum": [
+            "rectangle",
+            "ellipse"
+          ],
+          "type": "string"
+        },
+        "top": {
+          "description": "In percent from the top. Without it: 25.",
+          "type": "number"
+        },
+        "width": {
+          "description": "In percent of the picture's width. Without it: 50.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "add_mask"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Takes a clip's mask away, or all of them.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "mask": {
+          "description": "The mask's name, as add_mask or get_clip gives it. Without it: all.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "remove_mask"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Packs clips into one compound clip that moves, trims and takes effects as one.",
+    "inputSchema": {
+      "properties": {
+        "clips": {
+          "description": "The ids of the clips.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Its name. Without it: Compound Clip and a number.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clips"
+      ],
+      "type": "object"
+    },
+    "name": "make_compound"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts the clips of a compound clip back on the timeline where it played.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The compound clip's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "break_compound"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Shrinks a clip on a track above the film into a corner, with rounded corners and a border.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "corner": {
+          "description": "top_left, top_right, bottom_left, bottom_right or center. Without it: bottom_right.",
+          "enum": [
+            "top_left",
+            "top_right",
+            "bottom_left",
+            "bottom_right",
+            "center"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "picture_in_picture"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Shows two to four clips at once, each in a pane: they are stacked on tracks and start together.",
+    "inputSchema": {
+      "properties": {
+        "clips": {
+          "description": "The ids of the video clips, in the order of the panes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "gap": {
+          "description": "true: a narrow gap between the panes; false: they touch. Without it: as the user set it in Layout.",
+          "type": "boolean"
+        },
+        "layout": {
+          "description": "side_by_side, top_bottom, three_columns, three_rows, one_two, two_one, grid or one_three.",
+          "enum": [
+            "side_by_side",
+            "top_bottom",
+            "three_columns",
+            "three_rows",
+            "one_two",
+            "two_one",
+            "grid",
+            "one_three"
+          ],
+          "type": "string"
+        },
+        "rounded": {
+          "description": "true: rounded panes with a border and a shadow. Without it: as the user set it in Layout.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "clips",
+        "layout"
+      ],
+      "type": "object"
+    },
+    "name": "split_screen"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Cuts one person or thing out of a clip, so that the track below shows around it, worked out on this computer in the background. Mark the object with points on a picture of the clip.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The moment the points were placed on. Without it: the clip's middle.",
+          "type": "number"
+        },
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "download_model": {
+          "description": "user_agreed: the user said to download the model it needs (asked the first time).",
+          "type": "string"
+        },
+        "points": {
+          "description": "Points in percent of the clip's picture at at_seconds: on the object, and with keep false on what does not belong to it. Look at the frame to place them.",
+          "items": {
+            "properties": {
+              "keep": {
+                "type": "boolean"
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "clip",
+        "points"
+      ],
+      "type": "object"
+    },
+    "name": "cut_out_object"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Lets a title, sticker or picture on a track above a video move with a person or thing in it, found in the background. Where it sits relative to the object at at_seconds stays.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "A moment the clip shows. Without it: its middle.",
+          "type": "number"
+        },
+        "clip": {
+          "description": "The title's, sticker's or picture's id.",
+          "type": "string"
+        },
+        "download_model": {
+          "description": "user_agreed: the user said to download the model it needs (asked the first time).",
+          "type": "string"
+        },
+        "height": {
+          "description": "In percent of its height.",
+          "type": "number"
+        },
+        "left": {
+          "description": "The box round the object to follow, in percent of the picture at at_seconds, from the left.",
+          "type": "number"
+        },
+        "top": {
+          "description": "In percent from the top.",
+          "type": "number"
+        },
+        "width": {
+          "description": "In percent of the picture's width.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clip",
+        "left",
+        "top",
+        "width",
+        "height"
+      ],
+      "type": "object"
+    },
+    "name": "follow_object"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts a picture or video on a track above onto a flat surface in the video below (a screen, a sign, a wall) and keeps it there in perspective while the camera moves. Takes a while.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The moment the corners were found on. Without it: the clip's middle.",
+          "type": "number"
+        },
+        "clip": {
+          "description": "The id of the picture or video to pin.",
+          "type": "string"
+        },
+        "corners": {
+          "description": "8 numbers: x and y in percent of the picture of the surface's top left, top right, bottom right and bottom left corners, at at_seconds.",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "clip",
+        "corners"
+      ],
+      "type": "object"
+    },
+    "name": "pin_to_surface"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes one recording of a piece of music (a cover, a second take) follow the tempo of another, beat by beat, keeping its pitch.",
+    "inputSchema": {
+      "properties": {
+        "follow": {
+          "description": "beat_by_beat or same_tempo (one steady speed). Without it: beat_by_beat.",
+          "enum": [
+            "beat_by_beat",
+            "same_tempo"
+          ],
+          "type": "string"
+        },
+        "other": {
+          "description": "The id of the clip that follows it.",
+          "type": "string"
+        },
+        "reference": {
+          "description": "The id of the clip whose tempo stays.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference",
+        "other"
+      ],
+      "type": "object"
+    },
+    "name": "match_tempo"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Shows words of your own as a caption for a while (a translation, a note, words not spoken), on the subtitle track, in the captions' look.",
+    "inputSchema": {
+      "properties": {
+        "from_seconds": {
+          "description": "When it appears.",
+          "type": "number"
+        },
+        "text": {
+          "description": "The words.",
+          "type": "string"
+        },
+        "to_seconds": {
+          "description": "When it goes.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "text",
+        "from_seconds",
+        "to_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "add_subtitle"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Switches a clip off (it stays in its place but is not seen or heard, also not in the export) or on again.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "on": {
+          "description": "true: on, false: off. Without it: the other way round from now.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "switch_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Keeps a clip where it is on the timeline but shows a later or earlier part of its file (to start a shot a moment later without moving anything).",
+    "inputSchema": {
+      "properties": {
+        "by_seconds": {
+          "description": "How much later in the file (negative: earlier).",
+          "type": "number"
+        },
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip",
+        "by_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "slip_clip"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "How a clip's keyframes move between their values, whether its animation starts over and over, and its wiggle: it floats round its place by itself, without keyframes and on top of them (a camera too: handheld). Any wiggle setting switches the wiggle on; each amount is the most to either side.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        },
+        "easing": {
+          "description": "linear, ease_in, ease_out, ease_in_out, hold, overshoot or bounce, for all its keyframes.",
+          "enum": [
+            "linear",
+            "ease_in",
+            "ease_out",
+            "ease_in_out",
+            "hold",
+            "overshoot",
+            "bounce"
+          ],
+          "type": "string"
+        },
+        "repeat_seconds": {
+          "description": "The animation starts over every this many seconds; 0 plays it once.",
+          "type": "number"
+        },
+        "wiggle": {
+          "description": "true: on (20 px if no amount is given), false: off.",
+          "type": "boolean"
+        },
+        "wiggle_depth": {
+          "description": "Pixels nearer and farther: clips in 3D and cameras.",
+          "type": "number"
+        },
+        "wiggle_opacity_percent": {
+          "description": "How much of its opacity it loses at most, 0 to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "wiggle_per_second": {
+          "description": "How often it heads for a new place, 0.1 to 15; without it 2.",
+          "maximum": 15,
+          "minimum": 0.1,
+          "type": "number"
+        },
+        "wiggle_position": {
+          "description": "Pixels across and up and down.",
+          "type": "number"
+        },
+        "wiggle_rotation": {
+          "description": "Degrees.",
+          "type": "number"
+        },
+        "wiggle_scale_percent": {
+          "description": "How much larger and smaller, 0 to 100.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "wiggle_tilt": {
+          "description": "Degrees round the other two axes: clips in 3D and cameras.",
+          "type": "number"
+        },
+        "wiggle_variant": {
+          "description": "1 to 9999: clips with the same number move alike. Without it each moves differently.",
+          "maximum": 9999,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "set_animation"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "In a multicam clip: shows another camera from a moment on (until the next cut), or plays another camera's sound.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "From this moment on. Without it: from the clip's start.",
+          "type": "number"
+        },
+        "camera": {
+          "description": "The camera, 1, 2 ...",
+          "type": "integer"
+        },
+        "clip": {
+          "description": "The multicam clip's id.",
+          "type": "string"
+        },
+        "sound": {
+          "description": "true: play this camera's sound instead of switching the picture; every: every camera's sound at once.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip",
+        "camera"
+      ],
+      "type": "object"
+    },
+    "name": "switch_camera"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Forgets the detected beats of a file: clips no longer snap to them.",
+    "inputSchema": {
+      "properties": {
+        "file": {
+          "description": "The file's name in the library.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "type": "object"
+    },
+    "name": "forget_beats"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Saves the picture of the timeline at a moment as an image file in the project's full size, in the user's folder for snapshots: a thumbnail, a still to share.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "The moment.",
+          "type": "number"
+        },
+        "file_name": {
+          "description": "The file's name without folder and ending. Without it: the project's name and the time.",
+          "type": "string"
+        },
+        "format": {
+          "description": "png or jpg. Without it: png.",
+          "enum": [
+            "png",
+            "jpg"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "at_seconds"
+      ],
+      "type": "object"
+    },
+    "name": "save_frame"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Brings a subtitle file (SRT or VTT) the user names onto a subtitle track of its own.",
+    "inputSchema": {
+      "properties": {
+        "path": {
+          "description": "The file's full path.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "import_subtitles"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Finds files of the project that are missing (moved or renamed) in a folder the user names and links them again; each one is checked by its content.",
+    "inputSchema": {
+      "properties": {
+        "folder": {
+          "description": "The full path of the folder to search, with its folders.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "folder"
+      ],
+      "type": "object"
+    },
+    "name": "relink_media"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Copies the project with every file it uses into one new folder, to move it to another computer or keep it safe. The project open now stays as it is.",
+    "inputSchema": {
+      "properties": {
+        "folder": {
+          "description": "The full path of a new or empty folder. Without it: one beside the user's projects.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "collect_project"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Brings numbered pictures (shot_0001.png, shot_0002.png ...) into the library as one video.",
+    "inputSchema": {
+      "properties": {
+        "frames_per_second": {
+          "description": "How many pictures a second: 12, 24, 25, 30 and so on. Without it: the project's.",
+          "type": "number"
+        },
+        "path": {
+          "description": "The full path of the first picture.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "import_image_sequence"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes a smaller copy of a video for a smooth preview on a slow computer (the export still uses the file itself), or takes it away.",
+    "inputSchema": {
+      "properties": {
+        "file": {
+          "description": "The video's name in the library.",
+          "type": "string"
+        },
+        "height": {
+          "description": "720, 540 or 360. Without it: 540.",
+          "type": "integer"
+        },
+        "remove": {
+          "description": "true: take the copy away.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "type": "object"
+    },
+    "name": "proxy"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes again the change undo_last_change (or Ctrl+Z) took back last.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "redo_last_change"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Changes the project's picture size and frame rate, as Project Settings does. Clips keep their place in time. To turn a landscape film into a Short, use reframe, which also fits the pictures.",
+    "inputSchema": {
+      "properties": {
+        "frames_per_second": {
+          "description": "24, 25, 30, 50 or 60 (or 23.976, 29.97, 59.94).",
+          "type": "number"
+        },
+        "height": {
+          "description": "Pixels, for example 1080.",
+          "type": "integer"
+        },
+        "width": {
+          "description": "Pixels, for example 1920.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "name": "set_project_format"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "The projects opened lately, newest first: name and folder.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "list_projects"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Opens another project in SceneMill, or an After Effects project (.aep) as a SceneMill project (it says what is not carried over). When the open one has changes that are not saved, ask the user first whether to save them (save_project) or to drop them.",
+    "inputSchema": {
+      "properties": {
+        "discard_changes": {
+          "description": "user_agreed: the user said to drop the unsaved changes.",
+          "type": "string"
+        },
+        "project": {
+          "description": "Its name or folder, as list_projects gives it, or the whole path of an .aep file.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project"
+      ],
+      "type": "object"
+    },
+    "name": "open_project"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Starts a new, empty project in SceneMill. When the open one has changes that are not saved, ask the user first whether to save them (save_project) or to drop them.",
+    "inputSchema": {
+      "properties": {
+        "discard_changes": {
+          "description": "user_agreed: the user said to drop the unsaved changes.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "new_project"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Saves the captions as a subtitle file (SRT or WebVTT) beside the exported videos, for YouTube or a player. Only when the user asks for it.",
+    "inputSchema": {
+      "properties": {
+        "file_name": {
+          "description": "The file's name without folder and ending. Without it: the project's name.",
+          "type": "string"
+        },
+        "format": {
+          "description": "srt or vtt. Without it: srt.",
+          "enum": [
+            "srt",
+            "vtt"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "export_subtitles"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Reads a text aloud with a voice of this computer and puts the recording on a free sound track: a narration, an explanation, a voice for a title. Without a voice named, SceneMill takes one that speaks the text's language when it is told the language.",
+    "inputSchema": {
+      "properties": {
+        "at_seconds": {
+          "description": "Where it begins on the timeline. Without it: 0.",
+          "type": "number"
+        },
+        "language": {
+          "description": "de, en, fr ... : a voice for this language, when no voice is named.",
+          "type": "string"
+        },
+        "speed": {
+          "description": "-10 (slow) to 10 (fast). Without it: 0.",
+          "type": "integer"
+        },
+        "text": {
+          "description": "What is said.",
+          "type": "string"
+        },
+        "voice": {
+          "description": "A voice's name. A wrong name is answered with the voices there are.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    },
+    "name": "voice_from_text"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Takes the voice of a clip out of noise, wind, room sound and quiet music, on this computer. The clip then plays the voice alone; undo_last_change brings the original sound back.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id: the sound clip, or the video clip whose sound is meant.",
+          "type": "string"
+        },
+        "download_model": {
+          "description": "user_agreed: the user said to download the model it needs (asked the first time).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "isolate_voice"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Moves a sound recorded apart from the video (an external microphone) to where it lines up with the camera's own sound, and switches the camera's sound off.",
+    "inputSchema": {
+      "properties": {
+        "sound": {
+          "description": "The id of the sound clip recorded with it.",
+          "type": "string"
+        },
+        "video": {
+          "description": "The video clip's id (or a multicam clip's).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "video",
+        "sound"
+      ],
+      "type": "object"
+    },
+    "name": "sync_sound"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Packs the clips of several cameras that filmed the same moment into one multicam clip, synced by their sound. Cut it with cut_by_speaker, or the user cuts it in the Multicam panel.",
+    "inputSchema": {
+      "properties": {
+        "clips": {
+          "description": "The ids of the cameras' video clips, two or more.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "clips"
+      ],
+      "type": "object"
+    },
+    "name": "make_multicam"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Cuts a multicam clip to the camera of whoever is talking, heard on each camera's or microphone's sound (a podcast, an interview). Takes a while.",
+    "inputSchema": {
+      "properties": {
+        "cameras_of_voices": {
+          "description": "For each sound, in the order SceneMill names them when it asks: the camera (1, 2 ...) that shows the person heard on it, 0 for nobody. Without it: each camera's own sound is its person's.",
+          "items": {
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "clip": {
+          "description": "The multicam clip's id.",
+          "type": "string"
+        },
+        "shortest_seconds": {
+          "description": "No shot is shorter. Without it: 2.",
+          "type": "number"
+        },
+        "wide_camera": {
+          "description": "A camera that shows everyone, for when two talk at once. Without it: none.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "cut_by_speaker"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts a marker at the start of every bar of the music on the timeline (needs detected beats).",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "add_beat_markers"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Sets Tempo and Shift of the clips' beat effects (effects of plugins that hit on a beat) from the music's detected beats.",
+    "inputSchema": {
+      "properties": {
+        "clips": {
+          "description": "The ids of the clips with those effects.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "clips"
+      ],
+      "type": "object"
+    },
+    "name": "beat_effects"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Measures a video clip's colours and fixes brightness, contrast and colour cast, as Auto Enhance does.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "auto_enhance"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes a clip's colours look like another clip's, so that two cameras or two days fit together.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip whose colours change.",
+          "type": "string"
+        },
+        "like": {
+          "description": "The clip it shall look like.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip",
+        "like"
+      ],
+      "type": "object"
+    },
+    "name": "match_color"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Calms a shaky video clip: SceneMill follows the camera's movement and steadies the picture. Takes a while.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The clip's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "stabilize"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Makes a music clip end with the film: cut where the music has an ending of its own near the film's end, faded out where it has none, or repeated when it is too short.",
+    "inputSchema": {
+      "properties": {
+        "clip": {
+          "description": "The music clip's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clip"
+      ],
+      "type": "object"
+    },
+    "name": "fit_music"
+  },
+  {
+    "annotations": {
+      "readOnlyHint": false
+    },
+    "description": "Puts photos of the library one after another on the timeline, each moving slowly, with transitions and music if given: a slideshow in one step, at the end of the timeline.",
+    "inputSchema": {
+      "properties": {
+        "fit_to_music": {
+          "description": "true: the photos share the music's length.",
+          "type": "boolean"
+        },
+        "motion": {
+          "description": "ken_burns (slow zoom and pan), varied or none. Without it: ken_burns.",
+          "enum": [
+            "ken_burns",
+            "varied",
+            "none"
+          ],
+          "type": "string"
+        },
+        "music": {
+          "description": "A sound file of the library to play under it.",
+          "type": "string"
+        },
+        "photos": {
+          "description": "The photos' names in the library, in order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seconds_per_photo": {
+          "description": "How long each photo shows. Without it: 4. With fit_to_music: ignored.",
+          "type": "number"
+        },
+        "transition": {
+          "description": "A transition from list_transitions between the photos. Without it: Crossfade; none: plain cuts.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "photos"
+      ],
+      "type": "object"
+    },
+    "name": "make_slideshow"
+  }
+]
